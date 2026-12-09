@@ -93,7 +93,7 @@ td input,td select{padding:6px}
   </div>
   <div class="actions no-print"><button class="btn alt" id="add">+ Add item</button><span style="align-self:center;font-size:12px;color:var(--mute)">Discount: type a % to reduce by percentage; leave % empty to reduce by ₹ per unit.</span></div>
 
-  <div class="no-print" style="margin-top:14px;padding:10px 12px;border:1px dashed var(--c2);border-radius:12px;background:var(--soft)"><b style="font-size:14px">Columns to show when saving, sending or printing</b><div style="display:flex;gap:22px;flex-wrap:wrap;margin:6px 0"><label style="display:flex;gap:8px;align-items:center;margin:0;font-size:15px;color:inherit;cursor:pointer"><input type="checkbox" id="rateOn" checked style="width:auto"> Rate column</label><label style="display:flex;gap:8px;align-items:center;margin:0;font-size:15px;color:inherit;cursor:pointer"><input type="checkbox" id="amtOn" checked style="width:auto"> Amount column</label></div><small style="color:var(--mute)">Tick both to show Rate and Amount, or hide either one. Sub-total, GST and Grand Total always show.</small></div>
+  <div class="no-print" style="margin-top:14px;padding:10px 12px;border:1px dashed var(--c2);border-radius:12px;background:var(--soft)"><b style="font-size:14px">Columns to show when saving, sending or printing</b><div style="display:flex;gap:22px;flex-wrap:wrap;margin:6px 0"><label style="display:flex;gap:8px;align-items:center;margin:0;font-size:15px;color:inherit;cursor:pointer"><input type="checkbox" id="rateOn" checked style="width:auto"> Rate column</label><label style="display:flex;gap:8px;align-items:center;margin:0;font-size:15px;color:inherit;cursor:pointer"><input type="checkbox" id="amtOn" checked style="width:auto"> Amount column</label><label style="display:flex;gap:8px;align-items:center;margin:0;font-size:15px;color:inherit;cursor:pointer"><input type="checkbox" id="discOn" style="width:auto"> Discount column</label></div><small style="color:var(--mute)">Show or hide any of these. With Discount ticked, Rate shows the original rate, Discount shows the % or ₹ reduced, and Amount is after discount. Sub-total, GST and Grand Total always show.</small></div>
   <div class="totals">
    <div><span>Sub-total</span><b id="sub">0.00</b></div>
    <div><span>Transport / Loading ₹</span><input id="trans" type="number" value="0" min="0"></div>
@@ -137,7 +137,7 @@ td input,td select{padding:6px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
 // ---- PERMANENT GOOGLE SHEET CONNECTION (optional): paste your values between the quotes, or use the page's "Make permanent" button ----
-const BUILTIN_CLOUD={"url":"https://script.google.com/macros/s/AKfycbzF2bOJQVS7QEq-oT3x5jX7eqYLJcHngZ7UBVVcji-QldEMttRNZY46IU207uB4SAnOrw/exec","key":"LTH-QUOTATIONS"};
+const BUILTIN_CLOUD={url:'',key:''};
 const $=id=>document.getElementById(id);
 const CATS={Tiles:['sq.ft','box','nos'],Sanitaryware:['nos','set'],Granite:['sq.ft','running ft'],Cudappa:['sq.ft','running ft','nos'],Doors:['nos','set'],Timber:['cu.ft','running ft','nos'],Hardware:['nos','kg','set'],Other:['nos']};
 const fmt=n=>n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -270,7 +270,7 @@ function nextNo(t){t=t||typ();const n=loadAll().filter(q=>(q.type||'quotation')=
 function collect(){
  const items=[...document.querySelectorAll('#rows tr')].map(tr=>({cat:tr.querySelector('.cat').value,desc:tr.querySelector('.desc').value,unit:tr.querySelector('.unit').value,qty:tr.querySelector('.qty').value,rate:tr.querySelector('.rate').value,dp:tr.querySelector('.dp').value,dr:tr.querySelector('.dr').value,amt:tr.querySelector('.amt').textContent}));
  if(!curId)curId=uid();
- return {id:curId,type:typ(),rateOn:$('rateOn').checked,amtOn:$('amtOn').checked,no:$('qno').value,date:$('qdate').value,cname:$('cname').value,cphone:$('cphone').value,caddr:$('caddr').value,gstOn:$('gstOn').checked,gst:$('gst').value,trans:$('trans').value,terms:$('terms').value,sub:$('sub').textContent,gstAmt:$('gstAmt').textContent,total:$('grand').textContent,items,saved:Date.now()};
+ return {id:curId,type:typ(),rateOn:$('rateOn').checked,amtOn:$('amtOn').checked,discOn:$('discOn').checked,no:$('qno').value,date:$('qdate').value,cname:$('cname').value,cphone:$('cphone').value,caddr:$('caddr').value,gstOn:$('gstOn').checked,gst:$('gst').value,trans:$('trans').value,terms:$('terms').value,sub:$('sub').textContent,gstAmt:$('gstAmt').textContent,total:$('grand').textContent,items,saved:Date.now()};
 }
 function setSv(t,bad){const s=$('sv');s.textContent=t;s.style.color=bad?'#d32f2f':'var(--mute)';}
 function saveQuote(silent){
@@ -295,7 +295,7 @@ function renderList(){
 function openQuote(no){
  const q=loadAll().find(x=>x.id===no);if(!q)return;
  $('dtype').value=q.type||'quotation';applyType();$('qno').value=q.no;curNo=q.no;curId=q.id;$('qdate').value=q.date;$('cname').value=q.cname;$('cphone').value=q.cphone;$('caddr').value=q.caddr;
- $('rateOn').checked=q.rateOn!==false;$('amtOn').checked=q.amtOn!==false;$('gstOn').checked=q.gstOn;$('gst').value=q.gst;$('trans').value=q.trans;$('terms').value=q.terms;
+ $('rateOn').checked=q.rateOn!==false;$('amtOn').checked=q.amtOn!==false;$('discOn').checked=q.discOn===true;$('gstOn').checked=q.gstOn;$('gst').value=q.gst;$('trans').value=q.trans;$('terms').value=q.terms;
  $('rows').innerHTML='';q.items.forEach(i=>addRow(i));if(!q.items.length)addRow();calc();window.scrollTo({top:0,behavior:'smooth'});
 }
 function dl(name,text,type){const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();}
@@ -377,7 +377,7 @@ $('rest').onchange=async e=>{
  e.target.value='';
 };
 function newQuote(){
- $('rateOn').checked=true;$('amtOn').checked=true;
+ $('rateOn').checked=true;$('amtOn').checked=true;$('discOn').checked=false;
  $('rows').innerHTML='';
  ['cname','cphone','caddr'].forEach(i=>$(i).value='');
  $('qdate').value=new Date().toISOString().slice(0,10);
@@ -389,7 +389,7 @@ $('reset').onclick=()=>{if(confirm('Start a new quotation? The current one will 
 const rs=n=>'₹'+fmt(n);
 function snapshot(){
  const rows=[...document.querySelectorAll('#rows tr')].filter(tr=>tr.querySelector('.amt').textContent!=='0.00');
- const on=$('gstOn').checked,tr=+$('trans').value||0,ro=$('rateOn').checked,ao=$('amtOn').checked;
+ const on=$('gstOn').checked,tr=+$('trans').value||0,ro=$('rateOn').checked,ao=$('amtOn').checked,dc=$('discOn').checked;
  const d=document.createElement('div');d.id='snap';
  d.innerHTML=`<style>
  #snap{position:fixed;left:-9999px;top:0;width:820px;background:#fff;color:#2b1b2e;font:14px/1.4 system-ui,Arial,sans-serif;padding:20px}
@@ -413,8 +413,8 @@ function snapshot(){
  <div class="s"><b>GSTIN: 33AAKFA3444L1ZG</b></div></div></div>
  <div class="m"><div><b>${typ()==='sales'?'SALES INVOICE':'QUOTATION'}</b><br>No: ${$('qno').value}<br>Date: ${$('qdate').value.split('-').reverse().join('-')}</div>
  <div class="r"><b>To:</b> ${$('cname').value||'-'}<br>${$('cphone').value}<br>${$('caddr').value}</div></div>
- <table><tr><th>#</th><th>Description</th><th class="r">Qty</th>${ro?'<th class="r">Rate</th>':''}${ao?'<th class="r">Amount</th>':''}</tr>
- ${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.querySelector('.desc').value.replace(/</g,'&lt;')}</td><td class="r">${r.querySelector('.qty').value} ${r.querySelector('.unit').value}</td>${ro?`<td class="r">${fmt(netRate(r))}</td>`:''}${ao?`<td class="r"><b>${r.querySelector('.amt').textContent}</b></td>`:''}</tr>`).join('')}</table>
+ <table><tr><th>#</th><th>Description</th><th class="r">Qty</th>${ro?'<th class="r">Rate</th>':''}${dc?'<th class="r">Discount</th>':''}${ao?'<th class="r">Amount</th>':''}</tr>
+ ${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.querySelector('.desc').value.replace(/</g,'&lt;')}</td><td class="r">${r.querySelector('.qty').value} ${r.querySelector('.unit').value}</td>${ro?`<td class="r">${fmt(dc?(+r.querySelector('.rate').value||0):netRate(r))}</td>`:''}${dc?`<td class="r">${(()=>{const pc=+r.querySelector('.dp').value||0,dr=+r.querySelector('.dr').value||0;return pc>0?pc+'%':(dr>0?'₹'+fmt(dr):'-')})()}</td>`:''}${ao?`<td class="r"><b>${r.querySelector('.amt').textContent}</b></td>`:''}</tr>`).join('')}</table>
  <div class="t"><div><span>Sub-total</span><span>${rs(+$('sub').textContent.replace(/,/g,''))}</span></div>
  ${tr?`<div><span>Transport / Loading</span><span>${rs(tr)}</span></div>`:''}
  ${on?`<div><span>GST ${$('gst').value}%</span><span>${rs(+$('gstAmt').textContent.replace(/,/g,''))}</span></div>`:''}
