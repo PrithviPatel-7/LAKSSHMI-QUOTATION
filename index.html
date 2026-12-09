@@ -137,7 +137,7 @@ td input,td select{padding:6px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
 // ---- PERMANENT GOOGLE SHEET CONNECTION (optional): paste your values between the quotes, or use the page's "Make permanent" button ----
-const BUILTIN_CLOUD={"url":"https://script.google.com/macros/s/AKfycbzF2bOJQVS7QEq-oT3x5jX7eqYLJcHngZ7UBVVcji-QldEMttRNZY46IU207uB4SAnOrw/exec","key":"LTH-QUOTATIONS"};
+const BUILTIN_CLOUD={url:'',key:''};
 const $=id=>document.getElementById(id);
 const CATS={Tiles:['sq.ft','box','nos'],Sanitaryware:['nos','set'],Granite:['sq.ft','running ft'],Cudappa:['sq.ft','running ft','nos'],Doors:['nos','set'],Timber:['cu.ft','running ft','nos'],Hardware:['nos','kg','set'],Other:['nos']};
 const fmt=n=>n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -396,7 +396,9 @@ function snapshot(){
  #snap .b{display:flex;align-items:center;gap:16px;background:linear-gradient(120deg,#4a1552,#c2185b 60%,#ff7043);color:#fff;border-radius:16px;padding:16px 18px}
  #snap .bg{background:#fff;border-radius:14px;padding:8px 10px}#snap img{height:90px;display:block}
  #snap h1{margin:0;font:700 22px Georgia,serif}#snap .s{font-size:12px;opacity:.95;margin-top:4px}
- #snap table{width:100%;border-collapse:collapse;margin-top:14px}
+ #snap table{width:100%;min-width:0;table-layout:auto;border-collapse:collapse;margin-top:14px}
+ #snap th:first-child,#snap td:first-child{width:30px}
+ #snap th,#snap td{border-radius:0!important}
  #snap th{background:#c2185b;color:#fff;text-align:left;padding:8px 6px;font-size:12px}
  #snap td{padding:7px 6px;border-bottom:1px solid #efdfd8}#snap tr:nth-child(even) td{background:#fff7f3}
  #snap .r{text-align:right}#snap .m{display:flex;justify-content:space-between;margin-top:12px;gap:20px}
