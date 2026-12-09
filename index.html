@@ -137,7 +137,7 @@ td input,td select{padding:6px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
 // ---- PERMANENT GOOGLE SHEET CONNECTION (optional): paste your values between the quotes, or use the page's "Make permanent" button ----
-const BUILTIN_CLOUD={"url":"https://script.google.com/macros/s/AKfycbzF2bOJQVS7QEq-oT3x5jX7eqYLJcHngZ7UBVVcji-QldEMttRNZY46IU207uB4SAnOrw/exec","key":"LTH-QUOTATIONS"};
+const BUILTIN_CLOUD={url:'',key:''};
 const $=id=>document.getElementById(id);
 const CATS={Tiles:['sq.ft','box','nos'],Sanitaryware:['nos','set'],Granite:['sq.ft','running ft'],Cudappa:['sq.ft','running ft','nos'],Doors:['nos','set'],Timber:['cu.ft','running ft','nos'],Hardware:['nos','kg','set'],Other:['nos']};
 const fmt=n=>n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -415,7 +415,7 @@ function snapshot(){
  <div class="m"><div><b>${typ()==='sales'?'SALES INVOICE':'QUOTATION'}</b><br>No: ${$('qno').value}<br>Date: ${$('qdate').value.split('-').reverse().join('-')}</div>
  <div class="r"><b>To:</b> ${$('cname').value||'-'}<br>${$('cphone').value}<br>${$('caddr').value}</div></div>
  <table><tr><th>#</th><th>Description</th><th class="r">Qty</th>${ro?'<th class="r">Rate</th>':''}${gr?'<th class="r">Gross</th>':''}${dc?'<th class="r">Discount</th>':''}${ao?'<th class="r">Amount</th>':''}</tr>
- ${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.querySelector('.desc').value.replace(/</g,'&lt;')}</td><td class="r">${r.querySelector('.qty').value} ${r.querySelector('.unit').value}</td>${ro?`<td class="r">${fmt((dc||gr)?(+r.querySelector('.rate').value||0):netRate(r))}</td>`:''}${gr?`<td class="r">${fmt((+r.querySelector('.qty').value||0)*(+r.querySelector('.rate').value||0))}</td>`:''}${dc?`<td class="r">${(()=>{const pc=+r.querySelector('.dp').value||0,dr=+r.querySelector('.dr').value||0;return pc>0?pc+'%':(dr>0?'₹'+fmt(dr):'-')})()}</td>`:''}${ao?`<td class="r"><b>${r.querySelector('.amt').textContent}</b></td>`:''}</tr>`).join('')}</table>
+ ${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.querySelector('.desc').value.replace(/</g,'&lt;')}</td><td class="r">${r.querySelector('.qty').value} ${r.querySelector('.unit').value}</td>${ro?`<td class="r">${fmt((dc||gr)?(+r.querySelector('.rate').value||0):netRate(r))}</td>`:''}${gr?`<td class="r">${fmt((+r.querySelector('.qty').value||0)*(+r.querySelector('.rate').value||0))}</td>`:''}${dc?`<td class="r">${(()=>{const pc=+r.querySelector('.dp').value||0,q=+r.querySelector('.qty').value||0,td=q*((+r.querySelector('.rate').value||0)-netRate(r));return td>0.004?'₹'+fmt(td)+(pc>0?' ('+pc+'%)':''):'-'})()}</td>`:''}${ao?`<td class="r"><b>${r.querySelector('.amt').textContent}</b></td>`:''}</tr>`).join('')}</table>
  <div class="t">${gr&&D>0.004?`<div><span>Gross amount</span><span>${rs(G)}</span></div><div><span>Less: Discount</span><span>- ${rs(D)}</span></div>`:''}<div><span>${gr?'Total amount':'Sub-total'}</span><span>${rs(S)}</span></div>
  ${tr?`<div><span>Transport / Loading</span><span>${rs(tr)}</span></div>`:''}
  ${on?`<div><span>GST ${$('gst').value}%</span><span>${rs(+$('gstAmt').textContent.replace(/,/g,''))}</span></div>`:''}
